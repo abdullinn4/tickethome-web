@@ -6,21 +6,52 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "api:gen": "rtk-query-codegen-openapi openapi-config.json"
   },
   "dependencies": {
+    "@date-fns/tz": "^1.5.0",
+    "@emotion/cache": "^11.14.0",
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@mui/material": "^9.6.0",
+    "@mui/material-nextjs": "^9.6.0",
+    "@reduxjs/toolkit": "^2.16.0",
+    "date-fns": "^4.4.0",
     "next": "16.5.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "react-redux": "^9.3.1"
   },
   "devDependencies": {
+    "@rtk-query/codegen-openapi": "2.2.0",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^5.2.0",
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
-    "typescript": "^5"
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-boundaries": "^7.4.5",
+    "jsdom": "^26.1.0",
+    "msw": "3.0.10",
+    "prettier": "^3.10.3",
+    "sass": "^1.109.0",
+    "typescript": "^5",
+    "vitest": "^3.2.7"
   },
-  "packageManager": "pnpm@12.29.0"
+  "packageManager": "pnpm@12.29.0",
+  "msw": {
+    "workerDirectory": [
+      "public"
+    ]
+  }
 }
