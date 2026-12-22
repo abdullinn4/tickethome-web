@@ -32,6 +32,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -39,3 +40,23 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# project docs stay local (team workflow files)
+docs/
+AGENTS.md
+
+# IDE and local tooling
+.idea/
+.vscode/
+.windsurf/
+.devin/
+
+# OS
+Thumbs.db
+
+# future e2e tests
+/test-results
+/playwright-report
+
+# logs
+*.log
