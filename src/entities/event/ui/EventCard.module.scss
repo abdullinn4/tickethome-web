@@ -1,0 +1,58 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--mui-spacing, 8px) * 1.5);
+  padding: calc(var(--mui-spacing, 8px) * 2);
+  border-radius: var(--mui-shape-borderRadius);
+  background-color: var(--mui-palette-background-paper);
+}
+
+.main {
+  display: flex;
+  gap: calc(var(--mui-spacing, 8px) * 1.5);
+}
+
+.poster {
+  width: 64px;
+  height: 80px;
+  flex-shrink: 0;
+  border-radius: calc(var(--mui-shape-borderRadius) / 2);
+  object-fit: cover;
+  background-color: var(--mui-palette-action-hover);
+}
+
+.info {
+  min-width: 0; /* иначе длинные названия растянут карточку */
+}
+
+.time {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--mui-palette-text-secondary);
+}
+
+.name {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--mui-palette-text-primary);
+}
+
+.venue {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--mui-palette-text-secondary);
+}
+
+.price {
+  margin: 0;
+  color: var(--mui-palette-text-primary);
+}
+
+.actions {
+  display: flex;
+  gap: var(--mui-spacing, 8px);
+}
+
+.actions > * {
+  flex: 1; /* кнопки равной ширины во всю карточку — зона нажатия по максимуму */
+}
