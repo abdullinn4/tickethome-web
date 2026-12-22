@@ -1,0 +1,40 @@
+/* Mobile-first: поля в колонку на всю ширину, от 600px — в строку с переносом. */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--mui-spacing, 8px) * 2);
+}
+
+.dateGroup {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--mui-spacing, 8px);
+}
+
+.dateInput {
+  flex: 1;
+}
+
+.todayButton {
+  /* Высота как у текстового поля MUI, чтобы кнопка стояла ровно в ряд. */
+  min-height: 56px;
+  white-space: nowrap;
+}
+
+@media (min-width: 600px) {
+  .form {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .field {
+    flex: 1 1 150px;
+    max-width: 230px;
+  }
+
+  .dateGroup {
+    flex: 1 1 250px;
+    max-width: 320px;
+  }
+}
