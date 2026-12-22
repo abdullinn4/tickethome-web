@@ -10,7 +10,12 @@ import TextField from "@mui/material/TextField";
 import { todayIsoDate } from "@/shared/lib/date";
 
 import { filtersToSearch } from "../model/search-params";
-import { CATEGORY_LABELS, CATEGORY_VALUES, CITY_OPTIONS, searchEventsSchema } from "../model/schema";
+import {
+  CATEGORY_LABELS,
+  CATEGORY_VALUES,
+  CITY_OPTIONS,
+  searchEventsSchema,
+} from "../model/schema";
 import type { SearchFilters } from "../model/schema";
 import styles from "./SearchEventsForm.module.scss";
 

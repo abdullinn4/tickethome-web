@@ -35,3 +35,18 @@ export function searchToFilters(search: string, now: Date = new Date()): SearchF
   const parsed = searchEventsSchema.safeParse(candidate);
   return parsed.success ? parsed.data : base;
 }
+
+type SearchParamsRecord = Record<string, string | string[] | undefined>;
+
+/** Параметры страницы Next (`searchParams`) → фильтры. Повторяющиеся параметры: берём первый. */
+export function searchParamsToFilters(
+  record: SearchParamsRecord,
+  now: Date = new Date(),
+): SearchFilters {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(record)) {
+    const first = Array.isArray(value) ? value[0] : value;
+    if (first !== undefined) params.set(key, first);
+  }
+  return searchToFilters(params.toString(), now);
+}
