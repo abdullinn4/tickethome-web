@@ -1,0 +1,36 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--mui-spacing, 8px) * 2);
+  width: 100%;
+  max-width: 24rem;
+  margin: calc(var(--mui-spacing, 8px) * 4) auto 0;
+  padding: calc(var(--mui-spacing, 8px) * 3) calc(var(--mui-spacing, 8px) * 2);
+  border: 1px solid var(--mui-palette-divider);
+  border-radius: var(--mui-shape-borderRadius);
+  background-color: var(--mui-palette-background-paper);
+}
+
+.title {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+
+.footer {
+  margin: 0;
+  color: var(--mui-palette-text-secondary);
+  font-size: 0.875rem;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--mui-spacing, 8px) * 2);
+}
+
+.error {
+  margin: 0;
+  color: var(--mui-palette-error-main);
+  font-size: 0.875rem;
+}

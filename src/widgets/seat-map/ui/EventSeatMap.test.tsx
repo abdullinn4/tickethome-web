@@ -5,6 +5,9 @@ import { http, HttpResponse } from "msw";
 import { Provider } from "react-redux";
 import { describe, expect, it, vi } from "vitest";
 
+import { parseSeatsParam } from "@/entities/seat";
+import { sessionReducer } from "@/entities/user";
+import type { SessionState } from "@/entities/user";
 import { baseApi } from "@/shared/api";
 import { server } from "@/shared/api/mocks/server";
 
@@ -18,15 +21,19 @@ function renderMap(
     recommendedSeatId?: string;
     recommendedReason?: string;
     fetchNearbySeatIds?: (seatId: string) => Promise<string[]>;
+    initialSeatIds?: string[];
+    session?: SessionState;
   } = {},
 ) {
+  const { session = { status: "authenticated", role: "PURCHASER" }, ...mapProps } = props;
   const store = configureStore({
-    reducer: { [baseApi.reducerPath]: baseApi.reducer },
+    reducer: { [baseApi.reducerPath]: baseApi.reducer, session: sessionReducer },
+    preloadedState: { session },
     middleware: (getDefault) => getDefault().concat(baseApi.middleware),
   });
   return render(
     <Provider store={store}>
-      <EventSeatMap eventId={EVENT_ID} {...props} />
+      <EventSeatMap eventId={EVENT_ID} {...mapProps} />
     </Provider>,
   );
 }
@@ -96,6 +103,70 @@ describe("EventSeatMap", () => {
     expect(href).toContain("/checkout?seats=");
     expect(href).toContain("00000000-0000-4000-8000-000000001013");
     expect(href).toContain("00000000-0000-4000-8000-000000001014");
+  });
+
+  describe("guest flow (AC-05)", () => {
+    const GUEST: SessionState = { status: "guest", role: null };
+    const SEAT_6_13 = "00000000-0000-4000-8000-000000001014";
+
+    it("sends a guest to login with a returnTo that leads back to the show and the seat", async () => {
+      renderMap({ budgetRubles: 2000, session: GUEST });
+
+      await userEvent.click(await seat(/^Ряд 6, место 13,/));
+
+      const href = screen.getByRole("link", { name: "К оформлению" }).getAttribute("href") ?? "";
+      expect(href.startsWith("/login?returnTo=")).toBe(true);
+      const returnTo = new URL(href, "http://x").searchParams.get("returnTo");
+      expect(returnTo).toBe(`/events/${EVENT_ID}?budget=2000&seats=${SEAT_6_13}#seats`);
+    });
+
+    it("restores the same seat after login: guest picks 6/13, returns, it is still selected", async () => {
+      const first = renderMap({ budgetRubles: 2000, session: GUEST });
+      await userEvent.click(await seat(/^Ряд 6, место 13,/));
+      const href = screen.getByRole("link", { name: "К оформлению" }).getAttribute("href") ?? "";
+      const returnTo = new URL(href, "http://x").searchParams.get("returnTo") ?? "";
+      first.unmount();
+
+      // «После входа» страница показа открывается по returnTo: места берутся из его параметров.
+      const query = new URL(returnTo, "http://x").searchParams;
+      renderMap({
+        budgetRubles: Number(query.get("budget")),
+        initialSeatIds: parseSeatsParam(query.get("seats") ?? undefined),
+        session: { status: "authenticated", role: "PURCHASER" },
+      });
+
+      expect(await seat(/^Ряд 6, место 13,.*выбрано$/)).toHaveAttribute("aria-pressed", "true");
+      expect(screen.getByText("Выбрано мест: 1")).toBeInTheDocument();
+      // Теперь вошедший идёт к оформлению, а не снова на вход.
+      expect(screen.getByRole("link", { name: "К оформлению" })).toHaveAttribute(
+        "href",
+        `/checkout?seats=${SEAT_6_13}`,
+      );
+    });
+
+    it("drops a restored seat that was sold in the meantime", async () => {
+      // Ряд 8, место 12 занят: выбор из URL к нему не применяется.
+      renderMap({ initialSeatIds: ["00000000-0000-4000-8000-000000001031"] });
+
+      expect(await seat(/^Ряд 8, место 12,.*недоступно$/)).toBeInTheDocument();
+      expect(screen.getByText("Места пока не выбраны")).toBeInTheDocument();
+      expect(screen.queryByRole("link", { name: "К оформлению" })).not.toBeInTheDocument();
+    });
+
+    it("sends the recommendation button of a guest to login as well", async () => {
+      renderMap({
+        budgetRubles: 2000,
+        recommendedSeatId: "00000000-0000-4000-8000-000000001013",
+        recommendedReason: "в центре ряда",
+        session: GUEST,
+      });
+
+      const panel = await screen.findByRole("region", { name: "Рекомендуемое место" });
+      expect(within(panel).getByRole("link", { name: "К оформлению" })).toHaveAttribute(
+        "href",
+        expect.stringMatching(/^\/login\?returnTo=/),
+      );
+    });
   });
 
   it("shows the server recommendation with its reason and price", async () => {

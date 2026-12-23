@@ -22,16 +22,24 @@ const seat: SeatView & { priceRubles: number } = {
 
 describe("RecommendationPanel", () => {
   it("shows the row, seat number, reason and full price", () => {
-    render(<RecommendationPanel seat={seat} reason="в центре ряда" />);
+    render(
+      <RecommendationPanel seat={seat} reason="в центре ряда" checkoutHref="/checkout?seats=x" />,
+    );
 
     expect(screen.getByText(/Ряд 6, место 12 — в центре ряда/)).toBeInTheDocument();
     expect(screen.getByText(/1 500 ₽/)).toBeInTheDocument();
   });
 
-  it("links the checkout button to the checkout page with the seat id", () => {
-    render(<RecommendationPanel seat={seat} reason="в центре ряда" />);
+  it("links the checkout button to the given href", () => {
+    render(
+      <RecommendationPanel
+        seat={seat}
+        reason="в центре ряда"
+        checkoutHref="/login?returnTo=%2Fx"
+      />,
+    );
 
     const button = screen.getByRole("link", { name: "К оформлению" });
-    expect(button).toHaveAttribute("href", `/checkout?seats=${seat.id}`);
+    expect(button).toHaveAttribute("href", "/login?returnTo=%2Fx");
   });
 });

@@ -13,4 +13,5 @@ export type {
   ViewBox,
 } from "./model/seat-map";
 export { findSeatInDirection } from "./model/navigation";
+export { buildSeatReturnTo, parseSeatsParam } from "./model/selection-url";
 export type { Direction } from "./model/navigation";
