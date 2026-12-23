@@ -1,15 +1,6 @@
 .page {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: var(--mui-spacing, 8px);
-  padding: calc(var(--mui-spacing, 8px) * 3);
-}
-
-.block {
-  padding: calc(var(--mui-spacing, 8px) * 2);
-  border: 1px solid var(--mui-palette-divider);
-  border-radius: var(--mui-shape-borderRadius);
-  background-color: var(--mui-palette-background-paper);
-  color: var(--mui-palette-text-primary);
+  gap: calc(var(--mui-spacing, 8px) * 3);
+  padding: calc(var(--mui-spacing, 8px) * 3) calc(var(--mui-spacing, 8px) * 2);
 }

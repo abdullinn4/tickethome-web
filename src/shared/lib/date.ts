@@ -39,3 +39,8 @@ export function formatShowDateTime(
   }
   return `${format(showDate, "d MMMM", { locale: ru })}, ${time}`;
 }
+
+/** Сегодняшняя дата в поясе площадки в формате input[type=date]: "2026-12-22". */
+export function todayIsoDate(now: Date = new Date()): string {
+  return format(new TZDate(now, VENUE_TIME_ZONE), "yyyy-MM-dd");
+}
