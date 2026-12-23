@@ -57,4 +57,17 @@ describe("EventCard", () => {
 
     expect(screen.queryByText(/₽/)).not.toBeInTheDocument();
   });
+
+  it("passes the budget on to the event page links", () => {
+    render(<EventCard event={event} budgetRubles={2000} />);
+
+    expect(screen.getByRole("link", { name: "К оформлению" })).toHaveAttribute(
+      "href",
+      "/events/evt-1?budget=2000",
+    );
+    expect(screen.getByRole("link", { name: "Места рядом" })).toHaveAttribute(
+      "href",
+      "/events/evt-1?budget=2000#seats",
+    );
+  });
 });

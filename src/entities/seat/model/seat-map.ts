@@ -16,6 +16,11 @@ export const SEAT_STATE_LABELS: Record<SeatState, string> = {
   recommended: "Рекомендуем",
 };
 
+export const SEAT_CATEGORY_LABELS: Record<SeatCategory, string> = {
+  STANDARD: "Стандарт",
+  PREMIUM: "Премиум",
+};
+
 export interface SeatView {
   id: string;
   row: number;

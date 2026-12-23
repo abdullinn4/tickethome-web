@@ -12,9 +12,16 @@ import styles from "./EventDetailsView.module.scss";
 
 /**
  * Подробности показа. Запрос клиентский: моки (MSW) серверный рендер не видят (T0.9, вариант A).
- * Схема зала и выбор мест — эпик E3, здесь только якорь #seats, на который ведут кнопки из каталога.
+ * Секция #seats — якорь для кнопок из каталога, внутри неё страница показывает схему зала.
  */
-export function EventDetailsView({ eventId }: { eventId: string }) {
+export function EventDetailsView({
+  eventId,
+  children,
+}: {
+  eventId: string;
+  /** Схема зала: подключается на уровне страницы (виджеты друг друга не импортируют). */
+  children?: React.ReactNode;
+}) {
   const { data: event, error, isLoading, refetch } = useGetEventQuery({ eventId });
 
   if (isLoading) return <ListSkeleton />;
@@ -66,7 +73,7 @@ export function EventDetailsView({ eventId }: { eventId: string }) {
 
       <section id="seats" className={styles.seats} aria-label="Схема зала">
         <h2>Схема зала</h2>
-        <p>Схема зала и выбор мест появятся здесь.</p>
+        {children ?? <p>Схема зала недоступна.</p>}
       </section>
     </article>
   );

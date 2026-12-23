@@ -1,0 +1,184 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--mui-spacing, 8px) * 2);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mui-spacing, 8px);
+}
+
+.toolbarLabel {
+  margin-right: auto;
+  color: var(--mui-palette-text-secondary);
+}
+
+/* Прокрутка только внутри схемы: страница по горизонтали не скроллится (ТЗ, раздел 6). */
+.scroll {
+  overflow: auto;
+  max-height: 70vh;
+  padding: var(--mui-spacing, 8px);
+  border: 1px solid var(--mui-palette-divider);
+  border-radius: var(--mui-shape-borderRadius);
+  background-color: var(--mui-palette-background-paper);
+  /* Жесты внутри схемы: прокрутка пальцем, увеличение — кнопками. */
+  touch-action: pan-x pan-y;
+}
+
+.svg {
+  display: block;
+  user-select: none;
+}
+
+.rowLabel {
+  fill: var(--mui-palette-text-secondary);
+  font-size: 14px;
+  dominant-baseline: central;
+  text-anchor: end;
+}
+
+.seat {
+  cursor: pointer;
+  outline: none;
+}
+
+.seat[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+.seat:focus-visible .shape {
+  stroke: var(--mui-palette-text-primary);
+  stroke-width: 3;
+  stroke-dasharray: none;
+}
+
+.shape {
+  stroke-width: 2;
+}
+
+.number {
+  font-size: 12px;
+  font-weight: 500;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.glyph {
+  font-size: 11px;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.cross {
+  stroke: var(--mui-palette-text-secondary);
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.available-in-budget .shape {
+  fill: var(--mui-palette-background-default);
+  stroke: var(--mui-palette-primary-light);
+}
+
+.available-in-budget .number {
+  fill: var(--mui-palette-text-primary);
+}
+
+/* Дороже бюджета: пунктирная рамка и приглушённый номер. */
+.available-over-budget .shape {
+  fill: var(--mui-palette-background-paper);
+  stroke: var(--mui-palette-warning-main);
+  stroke-dasharray: 4 3;
+}
+
+.available-over-budget .number {
+  fill: var(--mui-palette-text-secondary);
+}
+
+/* Недоступно: тёмное место, перечёркнуто крестом, номер скрыт. */
+.unavailable .shape {
+  fill: var(--mui-palette-action-disabledBackground, rgb(255 255 255 / 12%));
+  stroke: var(--mui-palette-divider);
+}
+
+.unavailable .number {
+  display: none;
+}
+
+.selected .shape {
+  fill: var(--mui-palette-primary-main);
+  stroke: var(--mui-palette-primary-light);
+}
+
+.selected .number,
+.selected .glyph {
+  fill: var(--mui-palette-primary-contrastText);
+}
+
+.recommended .shape {
+  fill: var(--mui-palette-background-default);
+  stroke: var(--mui-palette-success-main);
+  stroke-width: 3;
+}
+
+.recommended .number {
+  fill: var(--mui-palette-text-primary);
+}
+
+.recommended .glyph {
+  fill: var(--mui-palette-success-main);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mui-spacing, 8px) calc(var(--mui-spacing, 8px) * 2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: var(--mui-spacing, 8px);
+  color: var(--mui-palette-text-secondary);
+  font-size: 0.875rem;
+}
+
+.panel {
+  padding: calc(var(--mui-spacing, 8px) * 2);
+  border: 1px solid var(--mui-palette-divider);
+  border-radius: var(--mui-shape-borderRadius);
+  background-color: var(--mui-palette-background-paper);
+}
+
+.panelTitle {
+  margin: 0 0 var(--mui-spacing, 8px);
+  font-size: 1rem;
+}
+
+.panelList {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: calc(var(--mui-spacing, 8px) / 2) calc(var(--mui-spacing, 8px) * 2);
+  margin: 0;
+}
+
+.panelList dt {
+  color: var(--mui-palette-text-secondary);
+}
+
+.panelList dd {
+  margin: 0;
+}
+
+.panelHint {
+  margin: 0;
+  color: var(--mui-palette-text-secondary);
+}
