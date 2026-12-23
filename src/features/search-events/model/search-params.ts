@@ -3,9 +3,17 @@ import { todayIsoDate } from "@/shared/lib/date";
 import { budgetRublesSchema, createSearchEventsSchema } from "./schema";
 import type { SearchFilters } from "./schema";
 
+export const DEFAULT_CITY = "Казань";
+export const DEFAULT_BUDGET_RUBLES = 2000;
+
 /** Значения по умолчанию: пустой URL означает «Казань, сегодня, любая категория, 2 000 ₽». */
 export function defaultFilters(now: Date = new Date()): SearchFilters {
-  return { city: "Казань", date: todayIsoDate(now), category: "any", budgetRubles: 2000 };
+  return {
+    city: DEFAULT_CITY,
+    date: todayIsoDate(now),
+    category: "any",
+    budgetRubles: DEFAULT_BUDGET_RUBLES,
+  };
 }
 
 /** Фильтры → строка параметров для адресной строки. */

@@ -12,7 +12,9 @@ import { EventSeatMap } from "./EventSeatMap";
 
 const EVENT_ID = "00000000-0000-4000-8000-000000000200";
 
-function renderMap(props: { budgetRubles?: number } = {}) {
+function renderMap(
+  props: { budgetRubles?: number; recommendedSeatId?: string; recommendedReason?: string } = {},
+) {
   const store = configureStore({
     reducer: { [baseApi.reducerPath]: baseApi.reducer },
     middleware: (getDefault) => getDefault().concat(baseApi.middleware),
@@ -75,6 +77,44 @@ describe("EventSeatMap", () => {
     await userEvent.click(await seat(/^Ряд 8, место 12,/));
 
     expect(screen.getByText("Места пока не выбраны")).toBeInTheDocument();
+  });
+
+  it("links the selected seats to the checkout page", async () => {
+    renderMap();
+    expect(screen.queryByRole("link", { name: "К оформлению" })).not.toBeInTheDocument();
+
+    await userEvent.click(await seat(/^Ряд 6, место 12,/));
+    await userEvent.click(await seat(/^Ряд 6, место 13,/));
+
+    const checkout = screen.getByRole("link", { name: "К оформлению" });
+    const href = checkout.getAttribute("href") ?? "";
+    expect(href).toContain("/checkout?seats=");
+    expect(href).toContain("00000000-0000-4000-8000-000000001013");
+    expect(href).toContain("00000000-0000-4000-8000-000000001014");
+  });
+
+  it("shows the server recommendation with its reason and price", async () => {
+    renderMap({
+      budgetRubles: 2000,
+      recommendedSeatId: "00000000-0000-4000-8000-000000001013",
+      recommendedReason: "в центре ряда",
+    });
+
+    const panel = await screen.findByRole("region", { name: "Рекомендуемое место" });
+    expect(panel).toHaveTextContent("Ряд 6, место 12 — в центре ряда");
+    expect(panel).toHaveTextContent(/1 500 ₽/);
+    expect(await seat(/^Ряд 6, место 12,.*рекомендуем$/)).toBeInTheDocument();
+  });
+
+  it("does not recommend a sold seat even if the server points at it", async () => {
+    // Ряд 8, место 12 в моках занято (RESERVED) — панель не должна появиться.
+    renderMap({
+      recommendedSeatId: "00000000-0000-4000-8000-000000001031",
+      recommendedReason: "в центре ряда",
+    });
+
+    expect(await seat(/^Ряд 6, место 12,/)).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Рекомендуемое место" })).not.toBeInTheDocument();
   });
 
   it("shows an error and loads the schema after retry", async () => {

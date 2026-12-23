@@ -1,0 +1,23 @@
+.panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 2px solid var(--mui-palette-primary-main);
+  border-radius: 8px;
+  background-color: var(--mui-palette-background-paper);
+}
+
+.text {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.title {
+  font-weight: 600;
+}
+
+.price {
+  color: var(--mui-palette-text-secondary);
+}

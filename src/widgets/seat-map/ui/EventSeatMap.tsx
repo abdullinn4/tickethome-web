@@ -4,10 +4,12 @@ import { useState } from "react";
 import dynamic from "next/dynamic";
 
 import { buildSeatMap } from "@/entities/seat";
+import Button from "@mui/material/Button";
 import { useGetEventQuery, useListLocationsQuery } from "@/shared/api";
 import { formatMoney } from "@/shared/lib/money";
 import { EmptyState, ErrorState, ListSkeleton } from "@/shared/ui";
 
+import { RecommendationPanel } from "./RecommendationPanel";
 import styles from "./SeatMap.module.scss";
 
 // Схема тяжёлая (сотни SVG-элементов) и нужна только в браузере — грузим отдельным куском.
@@ -22,10 +24,17 @@ interface EventSeatMapProps {
   budgetRubles?: number;
   /** Место, которое рекомендует сервер. Пока в контракте поля нет, всегда undefined. */
   recommendedSeatId?: string;
+  /** Причина рекомендации словами сервера («в центре ряда»). В контракте поля тоже пока нет. */
+  recommendedReason?: string;
 }
 
 /** Загружает показ и зал, собирает модель схемы и хранит выбранные места. */
-export function EventSeatMap({ eventId, budgetRubles, recommendedSeatId }: EventSeatMapProps) {
+export function EventSeatMap({
+  eventId,
+  budgetRubles,
+  recommendedSeatId,
+  recommendedReason,
+}: EventSeatMapProps) {
   const [selectedSeatIds, setSelectedSeatIds] = useState<string[]>([]);
   const event = useGetEventQuery({ eventId });
   const locations = useListLocationsQuery();
@@ -73,7 +82,16 @@ export function EventSeatMap({ eventId, budgetRubles, recommendedSeatId }: Event
     );
   }
 
-  const selectedCount = model.seats.filter((seat) => seat.state === "selected").length;
+  const selectedSeats = model.seats.filter((seat) => seat.state === "selected");
+  const recommendedSeat =
+    recommendedSeatId && recommendedReason
+      ? model.seats.find(
+          (seat): seat is typeof seat & { priceRubles: number } =>
+            seat.id === recommendedSeatId &&
+            seat.state === "recommended" &&
+            seat.priceRubles !== undefined,
+        )
+      : undefined;
 
   const toggleSeat = (seatId: string) =>
     setSelectedSeatIds((ids) =>
@@ -85,10 +103,23 @@ export function EventSeatMap({ eventId, budgetRubles, recommendedSeatId }: Event
       {budgetRubles !== undefined && (
         <p className={styles.toolbarLabel}>Ваш бюджет: до {formatMoney(budgetRubles)} за билет</p>
       )}
+      {recommendedSeat && recommendedReason && (
+        <RecommendationPanel seat={recommendedSeat} reason={recommendedReason} />
+      )}
       <SeatMap model={model} onToggleSeat={toggleSeat} />
-      <p className={styles.toolbarLabel} role="status">
-        {selectedCount > 0 ? `Выбрано мест: ${selectedCount}` : "Места пока не выбраны"}
-      </p>
+      <div className={styles.selectionBar}>
+        <p className={styles.toolbarLabel} role="status">
+          {selectedSeats.length > 0 ? `Выбрано мест: ${selectedSeats.length}` : "Места пока не выбраны"}
+        </p>
+        {selectedSeats.length > 0 && (
+          <Button
+            variant="contained"
+            href={`/checkout?seats=${selectedSeats.map((seat) => seat.id).join(",")}`}
+          >
+            К оформлению
+          </Button>
+        )}
+      </div>
     </div>
   );
 }
