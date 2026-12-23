@@ -4,10 +4,13 @@ import { formatMoney } from "@/shared/lib/money";
 
 import styles from "./SeatMap.module.scss";
 
-/** Разбивка по месту. Работает и для мыши (наведение), и для касания/клавиатуры (фокус). */
+/**
+ * Разбивка по месту. Работает и для мыши (наведение), и для касания/клавиатуры (фокус).
+ * Без aria-live: ряд, место, цена и статус уже есть в имени самого места, повтор озвучивался бы дважды.
+ */
 export function SeatInfoPanel({ seat }: { seat: SeatView | undefined }) {
   return (
-    <section className={styles.panel} aria-live="polite" aria-label="Информация о месте">
+    <section className={styles.panel} aria-label="Информация о месте">
       {seat ? (
         <>
           <h3 className={styles.panelTitle}>

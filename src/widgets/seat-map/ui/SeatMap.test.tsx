@@ -15,17 +15,19 @@ vi.mock("./SeatShape", async (importOriginal) => {
   return { ...original, SeatShape: vi.fn(original.SeatShape) };
 });
 
-const square = (x: number, y: number) => [
+const square = (x: number, y: number, size = 30) => [
   { x, y },
-  { x: x + 30, y },
-  { x: x + 30, y: y + 30 },
-  { x, y: y + 30 },
+  { x: x + size, y },
+  { x: x + size, y: y + size },
+  { x, y: y + size },
 ];
 
 function hall(
   rows: number,
   perRow: number,
   patch: (seat: EventSeat) => Partial<EventSeat> = () => ({}),
+  /** Размер места в единицах координат зала (шаг между местами — 1.2 размера). */
+  size = 30,
 ) {
   const eventSeats: EventSeat[] = [];
   const locationSeats: SeatGeometry[] = [];
@@ -39,7 +41,7 @@ function hall(
         row,
         number,
         category: "STANDARD",
-        coordinates: square(number * 36, row * 36),
+        coordinates: square(number * size * 1.2, row * size * 1.2, size),
       });
     }
   }
@@ -196,14 +198,66 @@ describe("SeatMap zoom", () => {
     expect(screen.getByRole("button", { name: "Уменьшить схему" })).toBeDisabled();
   });
 
-  it("renders a seat 44 px wide at the default zoom (touch target)", () => {
-    const map = model({}, [1, 1]);
-    render(<SeatMap model={map} onToggleSeat={vi.fn()} />);
+  /** Сторона первого места в пикселях экрана: считаем по самому SVG, а не по формуле компонента. */
+  const seatPx = () => {
+    const svg = screen.getByRole("group", { name: /Схема зала/ });
+    const xs = (svg.querySelector("[data-seat-id] polygon")!.getAttribute("points") ?? "")
+      .split(" ")
+      .map((pair) => Number(pair.split(",")[0]));
+    const unitsWide = Number(svg.getAttribute("viewBox")!.split(" ")[2]);
+    return ((Math.max(...xs) - Math.min(...xs)) * svgWidth()) / unitsWide;
+  };
 
-    const seatUnits = 30;
-    const labelMargin = seatUnits * 1.8;
-    const border = 2;
-    expect(svgWidth()).toBeCloseTo((map.viewBox.width + labelMargin + border) * (44 / seatUnits));
+  it.each([10, 30, 100])(
+    "renders a seat 44 px wide at the default zoom when a seat is %i units (touch target)",
+    (size) => {
+      const map = buildSeatMap({
+        ...hall(2, 3, undefined, size),
+        ticketPrices: { STANDARD: 1500 },
+      });
+      render(<SeatMap model={map} onToggleSeat={vi.fn()} />);
+
+      expect(seatPx()).toBeCloseTo(44);
+    },
+  );
+
+  it.each([10, 100])(
+    "keeps numbers, row labels and the cross proportional when a seat is %i units",
+    (size) => {
+      const map = buildSeatMap({
+        ...hall(1, 2, (seat) => (seat.number === 2 ? { status: "SOLD" } : {}), size),
+        ticketPrices: { STANDARD: 1500 },
+      });
+      render(<SeatMap model={map} onToggleSeat={vi.fn()} />);
+      const svg = screen.getByRole("group", { name: /Схема зала/ });
+
+      // Текст помещается в место и не превращается в точку при любом масштабе координат.
+      const texts = svg.querySelectorAll("text");
+      expect(texts.length).toBeGreaterThan(0);
+      for (const text of texts) {
+        const fontSize = Number(text.getAttribute("font-size"));
+        expect(fontSize).toBeGreaterThanOrEqual(size * 0.3);
+        expect(fontSize).toBeLessThanOrEqual(size * 0.6);
+      }
+      // Крест лежит внутри места и идёт слева направо (при фиксированном отступе он выворачивался).
+      const cross = svg.querySelector("line")!;
+      const [x1, x2] = [Number(cross.getAttribute("x1")), Number(cross.getAttribute("x2"))];
+      expect(x2 - x1).toBeGreaterThan(size * 0.4);
+      expect(x2 - x1).toBeLessThan(size);
+    },
+  );
+
+  it("fits a wide hall (40 seats per row) into a phone-width container", async () => {
+    const width = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(328);
+    const map = buildSeatMap({ ...hall(20, 40), ticketPrices: { STANDARD: 1500 } });
+    render(<SeatMap model={map} onToggleSeat={vi.fn()} />);
+    expect(svgWidth()).toBeGreaterThan(2000);
+
+    await userEvent.click(screen.getByRole("button", { name: "Вписать в экран" }));
+
+    expect(svgWidth()).toBeLessThanOrEqual(328);
+    expect(svgWidth()).toBeGreaterThan(300);
+    width.mockRestore();
   });
 });
 

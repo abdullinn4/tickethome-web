@@ -24,8 +24,8 @@
   border: 1px solid var(--mui-palette-divider);
   border-radius: var(--mui-shape-borderRadius);
   background-color: var(--mui-palette-background-paper);
-  /* Жесты внутри схемы: прокрутка пальцем, увеличение — кнопками. */
-  touch-action: pan-x pan-y;
+  /* Прокрутка пальцем и щипок работают; двойной тап страницу не масштабирует. */
+  touch-action: manipulation;
 }
 
 .svg {
@@ -35,7 +35,6 @@
 
 .rowLabel {
   fill: var(--mui-palette-text-secondary);
-  font-size: 14px;
   dominant-baseline: central;
   text-anchor: end;
 }
@@ -55,12 +54,13 @@
   stroke-dasharray: none;
 }
 
+/* Толщина линий в пикселях экрана, а не в единицах координат зала: не зависит от масштаба схемы. */
 .shape {
   stroke-width: 2;
+  vector-effect: non-scaling-stroke;
 }
 
 .number {
-  font-size: 12px;
   font-weight: 500;
   text-anchor: middle;
   dominant-baseline: central;
@@ -68,7 +68,6 @@
 }
 
 .glyph {
-  font-size: 11px;
   text-anchor: middle;
   dominant-baseline: central;
   pointer-events: none;
@@ -77,6 +76,7 @@
 .cross {
   stroke: var(--mui-palette-text-secondary);
   stroke-width: 2;
+  vector-effect: non-scaling-stroke;
   pointer-events: none;
 }
 
@@ -187,6 +187,6 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  padding-block: 8px;
+  gap: calc(var(--mui-spacing, 8px) * 1.5);
+  padding-block: var(--mui-spacing, 8px);
 }

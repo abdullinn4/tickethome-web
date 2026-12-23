@@ -3,7 +3,7 @@ import type { SeatState } from "@/entities/seat";
 
 import styles from "./SeatMap.module.scss";
 
-export const STATE_CLASS: Record<SeatState, string> = {
+const STATE_CLASS: Record<SeatState, string> = {
   "available-in-budget": styles["available-in-budget"],
   "available-over-budget": styles["available-over-budget"],
   unavailable: styles.unavailable,
@@ -40,21 +40,36 @@ export function SeatShape({ state, coordinates, text }: SeatShapeProps) {
   const cx = (minX + maxX) / 2;
   const cy = (minY + maxY) / 2;
   const glyph = GLYPHS[state];
+  // Масштаб координат зала контракт не фиксирует, поэтому шрифт и отступы считаются от размера места.
+  const size = Math.min(maxX - minX, maxY - minY);
+  const inset = size * 0.2;
 
   return (
     <g className={STATE_CLASS[state]}>
       <polygon className={styles.shape} points={points} />
-      <text className={styles.number} x={cx} y={cy}>
+      <text className={styles.number} x={cx} y={cy} fontSize={size * 0.4}>
         {text}
       </text>
       {state === "unavailable" && (
         <>
-          <line className={styles.cross} x1={minX + 6} y1={minY + 6} x2={maxX - 6} y2={maxY - 6} />
-          <line className={styles.cross} x1={maxX - 6} y1={minY + 6} x2={minX + 6} y2={maxY - 6} />
+          <line
+            className={styles.cross}
+            x1={minX + inset}
+            y1={minY + inset}
+            x2={maxX - inset}
+            y2={maxY - inset}
+          />
+          <line
+            className={styles.cross}
+            x1={maxX - inset}
+            y1={minY + inset}
+            x2={minX + inset}
+            y2={maxY - inset}
+          />
         </>
       )}
       {glyph && (
-        <text className={styles.glyph} x={maxX - 6} y={minY + 7}>
+        <text className={styles.glyph} x={maxX - inset} y={minY + inset} fontSize={size * 0.37}>
           {glyph}
         </text>
       )}

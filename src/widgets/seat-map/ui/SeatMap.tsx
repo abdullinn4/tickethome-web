@@ -74,7 +74,7 @@ export function SeatMap({ model, onToggleSeat }: SeatMapProps) {
   const xs = seats[0]?.coordinates.map((p) => p.x) ?? [0, 1];
   const seatSize = Math.max(...xs) - Math.min(...xs) || 1;
   const labelMargin = seatSize * 1.8;
-  const border = 2;
+  const border = seatSize * 0.07;
   const vbX = viewBox.x - labelMargin;
   const vbY = viewBox.y - border;
   const vbWidth = viewBox.width + labelMargin + border;
@@ -86,9 +86,14 @@ export function SeatMap({ model, onToggleSeat }: SeatMapProps) {
     if (seat && isSelectable(seat)) onToggleSeat(id);
   };
 
+  // «Вписать» может уйти ниже ZOOM_MIN: широкий зал (40 мест в ряду) на телефоне иначе не помещается.
   const fitToWidth = () => {
-    const available = (scrollRef.current?.clientWidth ?? 0) - 18;
-    if (available > 0) setZoom(clampZoom(available / (vbWidth * (SEAT_PX / seatSize))));
+    const container = scrollRef.current;
+    if (!container) return;
+    const style = getComputedStyle(container);
+    const padding = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+    const available = container.clientWidth - padding;
+    if (available > 0) setZoom(Math.min(ZOOM_MAX, available / (vbWidth * (SEAT_PX / seatSize))));
   };
 
   const handleClick = (event: React.MouseEvent) => {
@@ -169,6 +174,7 @@ export function SeatMap({ model, onToggleSeat }: SeatMapProps) {
                 className={styles.rowLabel}
                 x={viewBox.x - seatSize * 0.4}
                 y={(Math.min(...ys) + Math.max(...ys)) / 2}
+                fontSize={seatSize * 0.47}
                 aria-hidden
               >
                 Ряд {row}
