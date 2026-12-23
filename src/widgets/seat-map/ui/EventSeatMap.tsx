@@ -3,12 +3,13 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 
-import { buildSeatMap } from "@/entities/seat";
+import { buildSeatMap, isSelectable } from "@/entities/seat";
 import Button from "@mui/material/Button";
 import { useGetEventQuery, useListLocationsQuery } from "@/shared/api";
 import { formatMoney } from "@/shared/lib/money";
 import { EmptyState, ErrorState, ListSkeleton } from "@/shared/ui";
 
+import { NearbySeats, type NearbyStatus } from "./NearbySeats";
 import { RecommendationPanel } from "./RecommendationPanel";
 import styles from "./SeatMap.module.scss";
 
@@ -26,6 +27,11 @@ interface EventSeatMapProps {
   recommendedSeatId?: string;
   /** Причина рекомендации словами сервера («в центре ряда»). В контракте поля тоже пока нет. */
   recommendedReason?: string;
+  /**
+   * Запрос соседей по id исходного места: возвращает id в порядке сервера (тот же ряд, потом смежные).
+   * В контракте такого эндпоинта пока нет — без этой функции кнопка «Показать рядом» не показывается.
+   */
+  fetchNearbySeatIds?: (seatId: string) => Promise<string[]>;
 }
 
 /** Загружает показ и зал, собирает модель схемы и хранит выбранные места. */
@@ -34,8 +40,10 @@ export function EventSeatMap({
   budgetRubles,
   recommendedSeatId,
   recommendedReason,
+  fetchNearbySeatIds,
 }: EventSeatMapProps) {
   const [selectedSeatIds, setSelectedSeatIds] = useState<string[]>([]);
+  const [nearby, setNearby] = useState<{ status: NearbyStatus; ids: string[]; sourceId: string }>();
   const event = useGetEventQuery({ eventId });
   const locations = useListLocationsQuery();
 
@@ -93,6 +101,29 @@ export function EventSeatMap({
         )
       : undefined;
 
+  const loadNearby = async (sourceId: string) => {
+    if (!fetchNearbySeatIds) return;
+    setNearby({ status: "loading", ids: [], sourceId });
+    try {
+      const ids = await fetchNearbySeatIds(sourceId);
+      setNearby({ status: "ready", ids, sourceId });
+    } catch {
+      setNearby({ status: "error", ids: [], sourceId });
+    }
+  };
+
+  // Порядок сервера сохраняем; свободные места в бюджете оставляем только по текущей модели
+  // (место могли купить, пока список грузился), само место-источник исключаем.
+  const nearbySeats = (nearby?.ids ?? [])
+    .map((id) => model.seats.find((seat) => seat.id === id))
+    .filter(
+      (seat): seat is NonNullable<typeof seat> =>
+        !!seat &&
+        seat.id !== nearby?.sourceId &&
+        isSelectable(seat) &&
+        seat.state !== "available-over-budget",
+    );
+
   const toggleSeat = (seatId: string) =>
     setSelectedSeatIds((ids) =>
       ids.includes(seatId) ? ids.filter((id) => id !== seatId) : [...ids, seatId],
@@ -107,10 +138,29 @@ export function EventSeatMap({
         <RecommendationPanel seat={recommendedSeat} reason={recommendedReason} />
       )}
       <SeatMap model={model} onToggleSeat={toggleSeat} />
+      {nearby && (
+        <NearbySeats
+          status={nearby.status}
+          seats={nearbySeats}
+          onPick={(id) => {
+            setSelectedSeatIds((ids) => (ids.includes(id) ? ids : [...ids, id]));
+            setNearby(undefined);
+          }}
+          onRetry={() => loadNearby(nearby.sourceId)}
+          onBack={() => setNearby(undefined)}
+        />
+      )}
       <div className={styles.selectionBar}>
         <p className={styles.toolbarLabel} role="status">
-          {selectedSeats.length > 0 ? `Выбрано мест: ${selectedSeats.length}` : "Места пока не выбраны"}
+          {selectedSeats.length > 0
+            ? `Выбрано мест: ${selectedSeats.length}`
+            : "Места пока не выбраны"}
         </p>
+        {fetchNearbySeatIds && selectedSeats.length === 1 && (
+          <Button variant="outlined" onClick={() => loadNearby(selectedSeats[0].id)}>
+            Показать рядом
+          </Button>
+        )}
         {selectedSeats.length > 0 && (
           <Button
             variant="contained"
