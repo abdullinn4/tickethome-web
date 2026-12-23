@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { useSelector } from "react-redux";
 import dynamic from "next/dynamic";
 
-import { buildSeatMap, isSelectable } from "@/entities/seat";
+import { buildSeatMap, buildSeatReturnTo, isSelectable } from "@/entities/seat";
+import { selectSession } from "@/entities/user";
 import Button from "@mui/material/Button";
 import { useGetEventQuery, useListLocationsQuery } from "@/shared/api";
 import { formatMoney } from "@/shared/lib/money";
@@ -32,6 +34,8 @@ interface EventSeatMapProps {
    * В контракте такого эндпоинта пока нет — без этой функции кнопка «Показать рядом» не показывается.
    */
   fetchNearbySeatIds?: (seatId: string) => Promise<string[]>;
+  /** Места, выбранные ранее (из URL после входа): выбор восстанавливается (AC-05). */
+  initialSeatIds?: string[];
 }
 
 /** Загружает показ и зал, собирает модель схемы и хранит выбранные места. */
@@ -41,8 +45,10 @@ export function EventSeatMap({
   recommendedSeatId,
   recommendedReason,
   fetchNearbySeatIds,
+  initialSeatIds = [],
 }: EventSeatMapProps) {
-  const [selectedSeatIds, setSelectedSeatIds] = useState<string[]>([]);
+  const [selectedSeatIds, setSelectedSeatIds] = useState<string[]>(initialSeatIds);
+  const session = useSelector(selectSession);
   const [nearby, setNearby] = useState<{ status: NearbyStatus; ids: string[]; sourceId: string }>();
   const event = useGetEventQuery({ eventId });
   const locations = useListLocationsQuery();
@@ -124,6 +130,12 @@ export function EventSeatMap({
         seat.state !== "available-over-budget",
     );
 
+  // Вошедший идёт к оформлению; гость — на вход, откуда вернётся на этот же показ с теми же местами.
+  const checkoutHrefFor = (seatIds: string[]) =>
+    session.status === "authenticated"
+      ? `/checkout?seats=${seatIds.join(",")}`
+      : `/login?returnTo=${encodeURIComponent(buildSeatReturnTo({ eventId, budgetRubles, seatIds }))}`;
+
   const toggleSeat = (seatId: string) =>
     setSelectedSeatIds((ids) =>
       ids.includes(seatId) ? ids.filter((id) => id !== seatId) : [...ids, seatId],
@@ -135,7 +147,11 @@ export function EventSeatMap({
         <p className={styles.toolbarLabel}>Ваш бюджет: до {formatMoney(budgetRubles)} за билет</p>
       )}
       {recommendedSeat && recommendedReason && (
-        <RecommendationPanel seat={recommendedSeat} reason={recommendedReason} />
+        <RecommendationPanel
+          seat={recommendedSeat}
+          reason={recommendedReason}
+          checkoutHref={checkoutHrefFor([recommendedSeat.id])}
+        />
       )}
       <SeatMap model={model} onToggleSeat={toggleSeat} />
       {nearby && (
@@ -162,10 +178,7 @@ export function EventSeatMap({
           </Button>
         )}
         {selectedSeats.length > 0 && (
-          <Button
-            variant="contained"
-            href={`/checkout?seats=${selectedSeats.map((seat) => seat.id).join(",")}`}
-          >
+          <Button variant="contained" href={checkoutHrefFor(selectedSeats.map((seat) => seat.id))}>
             К оформлению
           </Button>
         )}

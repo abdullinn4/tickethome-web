@@ -13,13 +13,15 @@ interface RecommendationPanelProps {
   seat: SeatView & { priceRubles: number };
   /** Причина рекомендации словами сервера (например, «в центре ряда»). Клиент её не придумывает. */
   reason: string;
+  /** Куда ведёт кнопка: оформление для вошедшего, вход с возвратом к месту для гостя. */
+  checkoutHref: string;
 }
 
 /**
  * Панель рекомендованного места по макету: «Ряд 6, место 12 — в центре ряда» и кнопка оформления.
  * И место, и причина приходят от сервера: клиент рекомендацию не считает (AGENTS.md, раздел 6).
  */
-export function RecommendationPanel({ seat, reason }: RecommendationPanelProps) {
+export function RecommendationPanel({ seat, reason, checkoutHref }: RecommendationPanelProps) {
   return (
     <section className={styles.panel} aria-label="Рекомендуемое место">
       <div className={styles.text}>
@@ -31,7 +33,7 @@ export function RecommendationPanel({ seat, reason }: RecommendationPanelProps) 
           {formatMoney(seat.priceRubles)}, сервисный сбор включён
         </Typography>
       </div>
-      <Button variant="contained" color="primary" href={`/checkout?seats=${seat.id}`}>
+      <Button variant="contained" color="primary" href={checkoutHref}>
         К оформлению
       </Button>
     </section>
