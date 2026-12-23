@@ -1,21 +1,15 @@
-import { SearchEventsForm, filtersToSearch, searchParamsToFilters } from "@/features/search-events";
-import { EventsCatalog } from "@/widgets/events-catalog";
+import Button from "@mui/material/Button";
 
+import { SearchEventsForm, defaultFilters } from "@/features/search-events";
 import styles from "./HomePage.module.scss";
 
-export interface HomePageProps {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}
-
-export async function HomePage({ searchParams }: HomePageProps) {
-  const filters = searchParamsToFilters(await searchParams);
-
+export function HomePage() {
   return (
     <div className={styles.page}>
-      <h1>Куда пойти?</h1>
-      {/* key: при смене URL (кнопка «назад») форма пересоздаётся с актуальными значениями. */}
-      <SearchEventsForm key={filtersToSearch(filters)} initialValues={filters} />
-      <EventsCatalog />
+      <h1>Тикетхом</h1>
+      <SearchEventsForm initialValues={defaultFilters()} />
+      <div className={styles.block}>Блок на SCSS Modules с цветами из MUI-темы</div>
+      <Button variant="contained">Подобрать место</Button>
     </div>
   );
 }
