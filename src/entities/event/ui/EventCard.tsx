@@ -10,10 +10,16 @@ import styles from "./EventCard.module.scss";
 
 interface EventCardProps {
   event: EventSummary;
+  /** Бюджет из условий подбора: переходит на страницу показа, чтобы схема зала подсветила места по нему. */
+  budgetRubles?: number;
 }
 
-export function EventCard({ event }: EventCardProps) {
+export function EventCard({ event, budgetRubles }: EventCardProps) {
   const price = minTicketPrice(event.ticketPrices);
+  const eventHref =
+    budgetRubles === undefined
+      ? `/events/${event.id}`
+      : `/events/${event.id}?budget=${budgetRubles}`;
 
   return (
     <article className={styles.card}>
@@ -38,10 +44,10 @@ export function EventCard({ event }: EventCardProps) {
       )}
 
       <div className={styles.actions}>
-        <Button variant="contained" href={`/events/${event.id}`}>
+        <Button variant="contained" href={eventHref}>
           К оформлению
         </Button>
-        <Button variant="outlined" href={`/events/${event.id}#seats`}>
+        <Button variant="outlined" href={`${eventHref}#seats`}>
           Места рядом
         </Button>
       </div>

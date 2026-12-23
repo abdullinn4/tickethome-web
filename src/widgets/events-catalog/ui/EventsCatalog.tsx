@@ -11,7 +11,7 @@ import styles from "./EventsCatalog.module.scss";
  * здесь не применяются: они живут в URL и показываются в форме над списком.
  * Запрос клиентский: моки (MSW) серверный рендер не видят.
  */
-export function EventsCatalog() {
+export function EventsCatalog({ budgetRubles }: { budgetRubles?: number }) {
   const { data, error, isLoading, refetch } = useListEventsQuery();
 
   if (isLoading) return <ListSkeleton />;
@@ -34,7 +34,7 @@ export function EventsCatalog() {
     <ul className={styles.list} aria-label="Результаты подбора">
       {events.map((event) => (
         <li key={event.id}>
-          <EventCard event={event} />
+          <EventCard event={event} budgetRubles={budgetRubles} />
         </li>
       ))}
     </ul>

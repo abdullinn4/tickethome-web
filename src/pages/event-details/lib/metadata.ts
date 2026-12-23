@@ -8,7 +8,9 @@ import type { EventDetailsPageProps } from "../ui/EventDetailsPage";
  * Заголовок страницы показа. Данные запрашиваются у бэкенда на сервере;
  * бэкенд недоступен (в разработке почти всегда: моки сервер не видит) — общий заголовок.
  */
-export async function buildEventMetadata({ params }: EventDetailsPageProps): Promise<Metadata> {
+export async function buildEventMetadata({
+  params,
+}: Pick<EventDetailsPageProps, "params">): Promise<Metadata> {
   const { eventId } = await params;
   const event = await getEvent(eventId);
   if (!event) return { title: "Показ" };
