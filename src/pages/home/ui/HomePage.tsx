@@ -15,7 +15,7 @@ export async function HomePage({ searchParams }: HomePageProps) {
       <h1>Куда пойти?</h1>
       {/* key: при смене URL (кнопка «назад») форма пересоздаётся с актуальными значениями. */}
       <SearchEventsForm key={filtersToSearch(filters)} initialValues={filters} />
-      <EventsCatalog />
+      <EventsCatalog budgetRubles={filters.budgetRubles} />
     </div>
   );
 }

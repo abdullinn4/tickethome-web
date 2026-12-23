@@ -1,11 +1,19 @@
 import { todayIsoDate } from "@/shared/lib/date";
 
-import { searchEventsSchema } from "./schema";
+import { budgetRublesSchema, createSearchEventsSchema } from "./schema";
 import type { SearchFilters } from "./schema";
+
+export const DEFAULT_CITY = "Казань";
+export const DEFAULT_BUDGET_RUBLES = 2000;
 
 /** Значения по умолчанию: пустой URL означает «Казань, сегодня, любая категория, 2 000 ₽». */
 export function defaultFilters(now: Date = new Date()): SearchFilters {
-  return { city: "Казань", date: todayIsoDate(now), category: "any", budgetRubles: 2000 };
+  return {
+    city: DEFAULT_CITY,
+    date: todayIsoDate(now),
+    category: "any",
+    budgetRubles: DEFAULT_BUDGET_RUBLES,
+  };
 }
 
 /** Фильтры → строка параметров для адресной строки. */
@@ -32,7 +40,7 @@ export function searchToFilters(search: string, now: Date = new Date()): SearchF
     category: params.get("category") ?? base.category,
     budgetRubles: params.has("budget") ? Number(params.get("budget")) : base.budgetRubles,
   };
-  const parsed = searchEventsSchema.safeParse(candidate);
+  const parsed = createSearchEventsSchema(now).safeParse(candidate);
   return parsed.success ? parsed.data : base;
 }
 
@@ -49,4 +57,12 @@ export function searchParamsToFilters(
     if (first !== undefined) params.set(key, first);
   }
   return searchToFilters(params.toString(), now);
+}
+
+/** Бюджет из параметра `?budget=` (на странице показа). Нет параметра или он сломан — undefined. */
+export function parseBudgetParam(value: string | string[] | undefined): number | undefined {
+  const first = Array.isArray(value) ? value[0] : value;
+  if (first === undefined || first.trim() === "") return undefined;
+  const parsed = budgetRublesSchema.safeParse(Number(first));
+  return parsed.success ? parsed.data : undefined;
 }

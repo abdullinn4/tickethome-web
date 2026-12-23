@@ -1,0 +1,39 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mui-spacing, 8px);
+  padding: calc(var(--mui-spacing, 8px) * 1.5) calc(var(--mui-spacing, 8px) * 2);
+  border: 1px solid var(--mui-palette-divider);
+  border-radius: var(--mui-shape-borderRadius);
+  background-color: var(--mui-palette-background-paper);
+}
+
+.title {
+  margin: 0;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mui-spacing, 8px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--mui-spacing, 8px) * 1.5);
+  /* Зона нажатия не меньше 44 px (ТЗ, раздел 6). */
+  min-height: 2.75rem;
+}
+
+.itemText {
+  min-width: 0;
+}
+
+.price {
+  font-weight: 600;
+}

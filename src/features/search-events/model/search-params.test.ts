@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   defaultFilters,
   filtersToSearch,
+  parseBudgetParam,
   searchParamsToFilters,
   searchToFilters,
 } from "./search-params";
@@ -96,4 +97,18 @@ describe("searchParamsToFilters", () => {
   it("ignores undefined values", () => {
     expect(searchParamsToFilters({ budget: undefined }, now)).toEqual(defaultFilters(now));
   });
+});
+
+describe("parseBudgetParam", () => {
+  it("parses a valid budget", () => {
+    expect(parseBudgetParam("1500")).toBe(1500);
+    expect(parseBudgetParam(["2000", "1"])).toBe(2000);
+  });
+
+  it.each([undefined, "", "  ", "abc", "0", "-5", "99.5", "2000000"])(
+    "returns undefined for %j",
+    (value) => {
+      expect(parseBudgetParam(value)).toBeUndefined();
+    },
+  );
 });
